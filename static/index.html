@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebRAG — Website RAG &amp; Vector DB Chatbot</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">W</div>
+        <div>
+          <h1>WebRAG</h1>
+          <p class="subtitle">ChromaDB + Gemini RAG</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2 class="panel-title">Extract &amp; Index Website</h2>
+        <form id="ingest-form" class="ingest-form">
+          <label for="url-input" class="field-label">Website URL</label>
+          <input
+            id="url-input"
+            type="text"
+            placeholder="https://example.com"
+            autocomplete="url"
+            required
+          />
+
+          <div class="field-row">
+            <div>
+              <label for="max-pages" class="field-label">Max pages</label>
+              <input id="max-pages" type="number" min="1" max="25" value="5" />
+            </div>
+            <div>
+              <label for="max-depth" class="field-label">Link depth</label>
+              <input id="max-depth" type="number" min="0" max="4" value="2" />
+            </div>
+          </div>
+
+          <button id="ingest-btn" type="submit" class="btn btn-primary">
+            Extract &amp; Index
+          </button>
+        </form>
+        <div id="ingest-status" class="status-msg hidden" role="status"></div>
+      </section>
+
+      <section class="panel sites-panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Indexed Websites</h2>
+          <span id="sites-count" class="badge">0</span>
+        </div>
+        <div id="sites-list" class="sites-list">
+          <p class="empty-hint">No websites indexed yet. Enter a URL above to extract and store it in ChromaDB.</p>
+        </div>
+      </section>
+
+      <footer class="sidebar-footer">
+        <div id="health-pill" class="health-pill">Checking backend…</div>
+      </footer>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main-area">
+      <div id="api-banner" class="api-banner hidden">
+        <strong>Gemini API key not configured.</strong>
+        Copy <code>.env.example</code> to <code>.env</code>, add your <code>GEMINI_API_KEY</code>, and restart the server.
+      </div>
+
+      <header class="chat-header">
+        <div class="active-site-meta">
+          <h2 id="active-title">Select or index a website</h2>
+          <a id="active-url" href="#" target="_blank" rel="noopener noreferrer" class="active-url hidden"></a>
+          <span id="active-stats" class="active-stats hidden"></span>
+        </div>
+        <div class="header-actions">
+          <select id="summary-style" aria-label="Summary style" disabled>
+            <option value="comprehensive">Comprehensive</option>
+            <option value="executive">Executive</option>
+            <option value="bullets">Bullet Points</option>
+          </select>
+          <button id="summarize-btn" type="button" class="btn btn-secondary" disabled>
+            Summarize Site
+          </button>
+        </div>
+      </header>
+
+      <section id="chat-messages" class="chat-messages">
+        <div class="welcome-card">
+          <h3>Chat with any website using RAG</h3>
+          <p>
+            Paste any URL in the left sidebar. WebRAG crawls the pages, splits the text into
+            overlapping chunks, stores Gemini embeddings in <strong>ChromaDB</strong>, and lets you
+            generate a complete website summary or ask specific grounded questions with source citations.
+          </p>
+          <div class="starter-chips">
+            <button type="button" class="chip" data-prompt="What are the main features or topics covered on this website?">
+              Main features &amp; topics
+            </button>
+            <button type="button" class="chip" data-prompt="Are there any pricing details, plans, dates, or contact information mentioned?">
+              Pricing &amp; contact info
+            </button>
+            <button type="button" class="chip" data-prompt="Who is the target audience of this website and what problem does it solve?">
+              Target audience
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <form id="chat-form" class="chat-composer">
+        <input
+          id="question-input"
+          type="text"
+          placeholder="Index or select a website first, then ask anything…"
+          disabled
+          autocomplete="off"
+        />
+        <button id="send-btn" type="submit" class="btn btn-primary" disabled>
+          Ask
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
